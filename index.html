@@ -359,6 +359,7 @@ $('text').addEventListener('input',()=>{
   cur.text = $('text').value; cur.updated = Date.now(); dirty = true;
   $('words').textContent = wc(cur.text)+' words';
   grow();
+  if(document.activeElement===$('text') || !$('fcaret').hidden) caretIntoView();
   setSync('Saving…', false);
   clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700);
 });
@@ -530,7 +531,14 @@ $('dlgYes').onclick = ()=>{
 };
 
 /* ---------- growing page + caret visibility ---------- */
-function grow(){ const t=$('text'); t.style.height='auto'; t.style.height=t.scrollHeight+'px'; }
+function grow(){
+  // measure without letting the page jump: remember where you are, then put it back
+  const t=$('text'), m=$('main'), st=m.scrollTop;
+  t.style.height='auto';
+  const nh=t.scrollHeight;
+  t.style.height = nh+'px';
+  if(m.scrollTop!==st) m.scrollTop=st;
+}
 window.grow = grow;
 const mirror = document.createElement('div');
 mirror.setAttribute('aria-hidden','true');
@@ -538,9 +546,17 @@ mirror.style.cssText='position:absolute;visibility:hidden;white-space:pre-wrap;o
 document.body.appendChild(mirror);
 function caretXY(){
   const t=$('text'), cs=getComputedStyle(t);
-  mirror.style.width=t.clientWidth+'px'; mirror.style.font=cs.font; mirror.style.lineHeight=cs.lineHeight; mirror.style.letterSpacing=cs.letterSpacing;
+  // copy each text property one by one (Safari reports no combined "font"), so the measured wrap matches the page
+  for(const k of ['fontFamily','fontSize','fontWeight','fontStyle','fontStretch','fontVariant','lineHeight','letterSpacing','wordSpacing','textTransform','textIndent','tabSize','paddingLeft','paddingRight','paddingTop','borderLeftWidth','borderRightWidth']) mirror.style[k]=cs[k];
+  mirror.style.boxSizing='content-box';
+  mirror.style.width=(t.clientWidth - parseFloat(cs.paddingLeft||0) - parseFloat(cs.paddingRight||0))+'px';
+  mirror.style.paddingLeft=mirror.style.paddingRight=mirror.style.paddingTop='0';
   mirror.textContent=t.value.slice(0,t.selectionEnd); const s=document.createElement('span'); s.textContent='\u200b'; mirror.appendChild(s);
-  return {x:s.offsetLeft, y:s.offsetTop, lh:parseFloat(cs.lineHeight)||30, fs:parseFloat(cs.fontSize)||20};
+  const lh=parseFloat(cs.lineHeight)||30, fs=parseFloat(cs.fontSize)||20;
+  let y=s.offsetTop;
+  // typing at the very end: the bottom line of the page is exact, whatever the measurement says
+  if(t.selectionEnd>=t.value.length && t.value.length) y = Math.max(0, t.scrollHeight - lh - parseFloat(cs.paddingBottom||0));
+  return {x:s.offsetLeft, y, lh, fs};
 }
 function caretIntoView(){
   const t=$('text'), m=$('main'), c=caretXY();
