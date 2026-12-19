@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Journal-it</title>
-<meta name="claude:search" content="A private personal journal that opens straight to a fresh, dated entry ready for writing. Page back and forward through past entries, browse them all in a list, and pick from elegant typefaces and color themes such as paper, midnight, forest and rose. A diary or notebook app.">
+<meta name="claude:search" content="A private personal journal that opens straight to a fresh, dated entry ready for writing, with its own themed on-screen keyboard that suggests words. Page back and forward through past entries, browse them all in a list, and pick from elegant typefaces and color themes such as paper, midnight, forest and rose. A diary or notebook app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Spectral:ital,wght@0,400;0,600;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Special+Elite&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 </head>
 <body>
 <style>
-#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{display:flex;align-items:center;gap:8px;padding:10px 16px;max-width:860px;width:100%;margin:0 auto}
 .brand{font:600 20px/1 var(--jf);letter-spacing:.01em;flex:1;color:var(--ink)}
 .brand i{color:var(--accent);font-style:italic}
@@ -46,7 +46,7 @@ main{overflow:auto;-webkit-overflow-scrolling:touch}
 .date{font:500 clamp(30px,6vw,46px)/1.05 var(--jf);margin:0;color:var(--ink)}
 .meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13px;margin:10px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .meta b{color:var(--accent);font-weight:500}
-textarea#text{flex:1;width:100%;min-height:50vh;border:0;resize:none;background:transparent;color:var(--ink);font-family:var(--jf);font-size:var(--js);line-height:var(--lh);padding:0;outline:none;caret-color:var(--accent)}
+textarea#text{flex:1 0 auto;width:100%;min-height:40vh;overflow:hidden;border:0;resize:none;background:transparent;color:var(--ink);font-family:var(--jf);font-size:var(--js);line-height:var(--lh);padding:0;outline:none;caret-color:var(--accent)}
 textarea#text::placeholder{color:var(--muted);opacity:.7;font-style:italic}
 </style>
 <main id="main">
@@ -76,6 +76,45 @@ nav.bar{display:flex;align-items:center;gap:8px;padding:8px 16px 12px;max-width:
   </div>
   <button class="nb" id="next" aria-label="Next entry"><span>Newer</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </nav>
+
+<style>
+#kb{-webkit-tap-highlight-color:transparent;display:none;background:color-mix(in srgb,var(--bg) 88%,var(--ink));border-top:1px solid var(--line);padding:4px 4px 6px;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-touch-callout:none;position:relative}
+#kb.on{display:block;animation:kbUp .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes kbUp{from{transform:translateY(30px);opacity:0}}
+.kin{max-width:760px;margin:0 auto}
+.sug{display:flex;align-items:center;height:42px;gap:2px}
+.sug button{flex:1;height:38px;border-radius:8px;font:500 17px/1 var(--jf);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.sug button+button{border-left:1px solid var(--line);border-radius:0}
+.sug button.hi{color:var(--accent);font-weight:600}
+.sug .hide{flex:none;width:44px;color:var(--muted);border-left:0!important}
+.sug .hide svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.krow{display:flex;gap:6px;margin-top:9px;justify-content:center}
+.k{flex:1 1 0;max-width:68px;height:46px;border-radius:8px;background:var(--paper);color:var(--ink);font:400 23px/1 var(--jf);display:grid;place-items:center;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 28%,transparent);transition:transform .06s,background .1s;padding:0}
+.k.sp{background:color-mix(in srgb,var(--bg) 70%,var(--ink) 14%);font:500 14px/1 Inter,sans-serif;flex-grow:1.45;max-width:100px}
+.k.space{flex-grow:5;max-width:none;font:500 14px/1 Inter,sans-serif;color:var(--muted)}
+.k.enter{background:var(--accent);color:var(--paper);flex-grow:1.9;max-width:none}
+.k.on1{background:var(--paper);color:var(--accent)}
+.k.lock{background:var(--accent);color:var(--paper)}
+.k svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.k.down{transform:translateY(1px) scale(.97);background:color-mix(in srgb,var(--paper) 80%,var(--accent))}
+.pad{flex:.5 1 0}
+#kb[data-style=Flat] .k{box-shadow:none;border-radius:4px}
+#kb[data-style=Flat] .krow{gap:4px}
+#kb[data-style=Pill] .k{border-radius:23px}
+#kb[data-style=Typewriter]{background:color-mix(in srgb,var(--bg) 70%,var(--ink) 22%)}
+#kb[data-style=Typewriter] .k:not(.space):not(.enter):not(.sp){border-radius:50%;aspect-ratio:1;height:auto;max-height:44px;max-width:44px;margin:0 auto;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 55%,transparent),0 3px 0 color-mix(in srgb,var(--ink) 45%,transparent);font-size:20px}
+#kb[data-style=Typewriter] .k.space,#kb[data-style=Typewriter] .k.sp,#kb[data-style=Typewriter] .k.enter{border-radius:22px;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 55%,transparent),0 3px 0 color-mix(in srgb,var(--ink) 45%,transparent)}
+#kb[data-style=Typewriter] .krow{align-items:center;min-height:46px}
+#pop{position:absolute;pointer-events:none;display:none;min-width:52px;height:62px;padding:0 10px;border-radius:12px;background:var(--paper);color:var(--ink);font:400 34px/62px var(--jf);text-align:center;box-shadow:0 8px 24px -6px rgba(0,0,0,.35);transform:translate(-50%,-100%);z-index:2}
+@media(min-width:700px){.k{height:50px}.krow{gap:8px}}
+</style>
+<div id="kb" aria-label="Journal-it keyboard">
+  <div class="kin">
+    <div class="sug" id="sug"></div>
+    <div id="keys"></div>
+  </div>
+  <div id="pop"></div>
+</div>
 </div>
 
 <style>
@@ -103,6 +142,9 @@ nav.bar{display:flex;align-items:center;gap:8px;padding:8px 16px 12px;max-width:
 .row input[type=range]{flex:1;accent-color:var(--accent);height:44px}
 .row output{width:44px;text-align:right;color:var(--muted);font-size:13px}
 .note{font-size:12px;color:var(--muted);margin-top:26px;line-height:1.5}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:22px;font-size:14px}
+.seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
 .search{width:100%;height:44px;border:1px solid var(--line);border-radius:22px;padding:0 16px;font-size:16px;background:var(--bg);color:var(--ink);margin-bottom:10px}
 .el{list-style:none;margin:0;padding:0}
 .el button{width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line);display:block}
@@ -131,6 +173,13 @@ nav.bar{display:flex;align-items:center;gap:8px;padding:8px 16px 12px;max-width:
     <div class="row"><input type="range" id="size" min="15" max="30" step="1" aria-label="Text size"><output id="sizeOut"></output></div>
     <h3>Line spacing</h3>
     <div class="row"><input type="range" id="lh" min="1.3" max="2.2" step="0.1" aria-label="Line spacing"><output id="lhOut"></output></div>
+    <h3>On-screen keyboard</h3>
+    <div class="seg" id="kbMode"></div>
+    <h3>Key style</h3>
+    <div class="seg" id="kbStyle"></div>
+    <h3>Key feel</h3>
+    <div class="seg" id="kbFeel"></div>
+    <p class="note" style="margin-top:10px">Automatic uses this keyboard on phones and tablets and your regular keyboard on a laptop. It suggests words you've used in your journal. Use your phone's regular keyboard when you want voice typing or autocorrect.</p>
     <p class="note" id="privacyNote"></p>
   </div>
 </aside>
@@ -186,7 +235,8 @@ const THEMES = {
   Sepia:     ['#e7dac3','#f3e9d6','#3b2f22','#8d7a62','#7a4e2d','#dccbae'],
 };
 
-const DEF = {font:'EB Garamond', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'Midnight' : 'Linen', size:21, lh:1.7};
+const DEF = {font:'EB Garamond', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'Midnight' : 'Linen', size:21, lh:1.7, kb:'Automatic', kbStyle:'Soft', feel:'Vibrate'};
+const PREF_KEYS = Object.keys(DEF);
 let prefs = {...DEF};
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('jit-prefs')||'{}')); } catch(e){}
 
@@ -207,6 +257,9 @@ function applyPrefs(){
   $('lh').value = prefs.lh; $('lhOut').textContent = (+prefs.lh).toFixed(1);
   document.querySelectorAll('.fo').forEach(b=>b.setAttribute('aria-pressed', b.dataset.f===prefs.font));
   document.querySelectorAll('.th').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===prefs.theme));
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed', prefs[b.dataset.p]===b.dataset.v));
+  window.kbApply?.();
+  requestAnimationFrame(()=>window.grow?.());
 }
 let prefTimer;
 function setPref(k,v){
@@ -220,6 +273,11 @@ $('fonts').innerHTML = FONTS.map(([n,css,d])=>
   `<button class="fo" data-f="${n}" style="font-family:${css.replace(/"/g,'&quot;')}"><span class="s">Dear diary</span><span class="n">${n} · ${d}</span></button>`).join('');
 $('themes').innerHTML = Object.entries(THEMES).map(([n,c])=>
   `<button class="th" data-t="${n}" style="background:${c[1]};color:${c[2]}"><span class="sw" style="background:${c[0]}"><i style="background:${c[4]}"></i><i style="background:${c[2]}"></i><em style="color:${c[2]}">Aa</em></span><span class="n">${n}</span></button>`).join('');
+const SEGS = {kbMode:['kb',['Automatic','Always','Off']], kbStyle:['kbStyle',['Soft','Pill','Flat','Typewriter']], kbFeel:['feel',['Vibrate','Click sound','Both','Silent']]};
+for(const [el,[p,vals]] of Object.entries(SEGS)){
+  $(el).innerHTML = vals.map(v=>`<button data-p="${p}" data-v="${v}">${v}</button>`).join('');
+  $(el).addEventListener('click',e=>{const b=e.target.closest('button'); if(b) setPref(p,b.dataset.v);});
+}
 $('fonts').addEventListener('click',e=>{const b=e.target.closest('.fo'); if(b) setPref('font',b.dataset.f);});
 $('themes').addEventListener('click',e=>{const b=e.target.closest('.th'); if(b) setPref('theme',b.dataset.t);});
 $('size').addEventListener('input',e=>setPref('size',+e.target.value));
@@ -247,7 +305,8 @@ function render(keepText){
   $('time').append(fmtTime(cur.created) + (d.getFullYear()===thisYear ? ', '+d.getFullYear() : ''));
   const i = entries.findIndex(e=>e.id===cur.id);
   $('pos').textContent = i<0 ? (entries.length ? `New · ${entries.length} saved` : 'Your first entry') : `Entry ${i+1} of ${entries.length}`;
-  if(!keepText) $('text').value = cur.text;
+  if(!keepText) { $('text').value = cur.text; vocabStale = true; }
+  grow();
   $('words').textContent = wc($('text').value) + ' words';
   $('prev').disabled = i===0 || (i<0 && !entries.length);
   $('next').disabled = i<0;
@@ -283,6 +342,7 @@ let saveTimer, dirty=false;
 $('text').addEventListener('input',()=>{
   cur.text = $('text').value; cur.updated = Date.now(); dirty = true;
   $('words').textContent = wc(cur.text)+' words';
+  grow();
   setSync('Saving…', false);
   clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700);
 });
@@ -320,13 +380,14 @@ const store = {
 
 function useLocal(why){
   store.label = 'This device only';
-  entries = store.local.all().sort((a,b)=>a.created-b.created);
+  entries = store.local.all().sort((a,b)=>a.created-b.created); vocabStale = true;
   $('privacyNote').textContent = why;
   setSync(store.label, false);
   render(true);
 }
 
 function mergeRemote(list){
+  vocabStale = true;
   const curId = cur.id, wasDraft = isDraft();
   entries = list.sort((a,b)=>a.created-b.created);
   const remoteCur = entries.find(e=>e.id===curId);
@@ -357,7 +418,7 @@ async function connect(){
       if(!snap.metadata?.fromCache || list.length) mergeRemote(list);
     }, err=>{ clearTimeout(giveUp); useLocal('Sync is unavailable right now, so entries are kept on this device. Reload to try again.'); });
     store.prefDoc.get().then(s=>{
-      if(s.exists){ const p=s.data(); ['font','theme','size','lh'].forEach(k=>{ if(p[k]!=null) prefs[k]=p[k]; }); applyPrefs(); try{localStorage.setItem('jit-prefs',JSON.stringify(prefs));}catch(e){} }
+      if(s.exists){ const p=s.data(); PREF_KEYS.forEach(k=>{ if(p[k]!=null) prefs[k]=p[k]; }); applyPrefs(); try{localStorage.setItem('jit-prefs',JSON.stringify(prefs));}catch(e){} }
     }).catch(()=>{});
   }catch(e){ clearTimeout(giveUp); useLocal('Sync is unavailable right now, so entries are kept on this device.'); }
 }
@@ -396,6 +457,203 @@ $('dlgYes').onclick = ()=>{
   store.remove(id).catch(()=>{});
   go(entries[Math.min(i, entries.length-1)] || freshDraft(), !entries.length);
 };
+
+/* ---------- growing page + caret visibility ---------- */
+function grow(){ const t=$('text'); t.style.height='auto'; t.style.height=t.scrollHeight+'px'; }
+window.grow = grow;
+const mirror = document.createElement('div');
+mirror.setAttribute('aria-hidden','true');
+mirror.style.cssText='position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;top:0;left:-9999px';
+document.body.appendChild(mirror);
+function caretIntoView(){
+  const t=$('text'), cs=getComputedStyle(t), m=$('main');
+  mirror.style.width=t.clientWidth+'px'; mirror.style.font=cs.font; mirror.style.lineHeight=cs.lineHeight; mirror.style.letterSpacing=cs.letterSpacing;
+  mirror.textContent=t.value.slice(0,t.selectionEnd); const s=document.createElement('span'); s.textContent='\u200b'; mirror.appendChild(s);
+  const y = t.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop + s.offsetTop;
+  const lh = parseFloat(cs.lineHeight)||30;
+  if(y + lh*1.6 > m.scrollTop + m.clientHeight) m.scrollTop = y + lh*1.6 - m.clientHeight;
+  else if(y < m.scrollTop + 8) m.scrollTop = y - lh;
+}
+
+/* ---------- the Journal-it keyboard ---------- */
+var vocabStale = true;
+const kb = $('kb'), keysEl = $('keys'), sugEl = $('sug'), pop = $('pop'), ta = $('text');
+const ICON = {
+  shift:'<svg viewBox="0 0 24 24"><path d="M12 4l8 8h-4.5v7h-7v-7H4z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><path d="M12 3l8 8h-4.5v5h-7v-5H4z"/><path d="M8.5 20h7"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>',
+  enter:'<svg viewBox="0 0 24 24"><path d="M19 5v7a2 2 0 0 1-2 2H6"/><path d="M10 10l-4 4 4 4"/></svg>',
+  hide:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
+};
+const LAYOUTS = {
+  abc:[['q','w','e','r','t','y','u','i','o','p'],['_pad','a','s','d','f','g','h','j','k','l','_pad'],['shift','z','x','c','v','b','n','m','back'],['num',',','space','.','enter']],
+  num:[['1','2','3','4','5','6','7','8','9','0'],['-','/',':',';','(',')','$','&','@','"'],['sym','.',',','?','!','\u2019','back'],['abc','\u2014','space','\u2026','enter']],
+  sym:[['[',']','{','}','#','%','^','*','+','='],['_','\\','|','~','<','>','\u20ac','\u00a3','\u2022','\u00b0'],['num','\u201c','\u201d','?','!','\u2018','back'],['abc','\u2013','space','\u00b7','enter']],
+};
+let layer='abc', shift=0; // 0 off, 1 once, 2 lock
+let lastShiftTap=0;
+
+const useKb = () => prefs.kb==='Always' || (prefs.kb==='Automatic' && matchMedia('(pointer: coarse)').matches);
+function kbApply(){
+  kb.dataset.style = prefs.kbStyle;
+  ta.inputMode = useKb() ? 'none' : 'text';
+  showKb(useKb() && document.activeElement===ta);
+}
+window.kbApply = kbApply;
+function showKb(on){
+  const was = kb.classList.contains('on');
+  kb.classList.toggle('on', on);
+  if(on && !was){ autoShift(); drawKeys(); suggest(); requestAnimationFrame(caretIntoView); }
+}
+ta.addEventListener('focus',()=>showKb(useKb()));
+ta.addEventListener('blur',()=>setTimeout(()=>{ if(document.activeElement!==ta) showKb(false); },0));
+document.addEventListener('selectionchange',()=>{ if(document.activeElement===ta && kb.classList.contains('on')){ autoShift(); suggest(); } });
+
+function drawKeys(){
+  keysEl.innerHTML = LAYOUTS[layer].map(row=>'<div class="krow">'+row.map(k=>{
+    if(k==='_pad') return '<span class="pad"></span>';
+    if(k==='shift') return `<button class="k sp ${shift===2?'lock':shift===1?'on1':''}" data-k="shift" aria-label="Shift">${shift===2?ICON.lock:ICON.shift}</button>`;
+    if(k==='back') return `<button class="k sp" data-k="back" aria-label="Delete">${ICON.back}</button>`;
+    if(k==='enter') return `<button class="k enter" data-k="enter" aria-label="New line">${ICON.enter}</button>`;
+    if(k==='space') return `<button class="k space" data-k="space" aria-label="Space">space</button>`;
+    if(k==='num') return `<button class="k sp" data-k="num">123</button>`;
+    if(k==='abc') return `<button class="k sp" data-k="abc">ABC</button>`;
+    if(k==='sym') return `<button class="k sp" data-k="sym">#+=</button>`;
+    const ch = (layer==='abc' && shift) ? k.toUpperCase() : k;
+    const esc = ch.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return `<button class="k" data-k="c" data-c="${esc}">${esc}</button>`;
+  }).join('')+'</div>').join('');
+}
+
+function insert(s){
+  const a=ta.selectionStart, b=ta.selectionEnd;
+  ta.setRangeText(s,a,b,'end');
+  ta.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function backspace(word){
+  let a=ta.selectionStart, b=ta.selectionEnd;
+  if(a===b){
+    if(a===0) return;
+    if(word){ const m=ta.value.slice(0,a).match(/(\S+\s*|\s+)$/); a -= m ? m[0].length : 1; }
+    else { a -= 1; const c=ta.value.charCodeAt(a); if(c>=0xDC00 && c<=0xDFFF && a>0) a -= 1; }
+  }
+  ta.setRangeText('',a,b,'end');
+  ta.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function autoShift(){
+  if(shift===2 || layer!=='abc') return;
+  const before = ta.value.slice(0, ta.selectionStart);
+  const want = /(^|[.!?]\s+|\n\s*)$/.test(before) ? 1 : 0;
+  if(want!==shift){ shift=want; drawKeys(); }
+}
+
+/* feel: vibration and a soft, synthesized key click */
+let actx;
+function feel(kind){
+  if(/Vibrate|Both/.test(prefs.feel) && navigator.vibrate) try{ navigator.vibrate(kind==='back'?6:9); }catch(e){}
+  if(/Click|Both/.test(prefs.feel)){
+    try{
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      const n=actx.sampleRate*0.03, buf=actx.createBuffer(1,n,actx.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);
+      const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
+      f.type='bandpass'; f.frequency.value = kind==='space'?900:kind==='enter'?700:1800; f.Q.value=1.2; g.gain.value=0.5;
+      src.buffer=buf; src.connect(f); f.connect(g); g.connect(actx.destination); src.start();
+    }catch(e){}
+  }
+}
+
+function press(k, c){
+  feel(k);
+  if(k==='c'){
+    insert(c);
+    if(layer==='abc' && shift===1){ shift=0; drawKeys(); }
+    if(layer!=='abc' && /[\u2019'"]/.test(c)){ layer='abc'; drawKeys(); }
+    autoShift();
+  } else if(k==='space'){
+    const v=ta.value, a=ta.selectionStart;
+    if(a===ta.selectionEnd && v[a-1]===' ' && /[\p{L}\p{N}]/u.test(v[a-2]||'')){ ta.setRangeText('. ',a-1,a,'end'); ta.dispatchEvent(new Event('input',{bubbles:true})); }
+    else insert(' ');
+    if(layer!=='abc'){ layer='abc'; drawKeys(); }
+    autoShift();
+  } else if(k==='enter'){
+    insert('\n'); if(layer!=='abc'){ layer='abc'; drawKeys(); } autoShift();
+  } else if(k==='shift'){
+    const now=Date.now();
+    if(shift===2) shift=0;
+    else if(now-lastShiftTap<320) shift=2;
+    else shift = shift ? 0 : 1;
+    lastShiftTap=now; drawKeys();
+  } else if(k==='num'||k==='abc'||k==='sym'){
+    layer = k; if(k==='abc') { shift=0; autoShift(); } drawKeys();
+  } else if(k==='back'){
+    backspace(false); autoShift();
+  }
+  suggest();
+  caretIntoView();
+}
+
+/* pointer handling: never steals focus from the page you're writing on */
+let held=null, repeatT=null, repeatI=null, repeatN=0;
+function stopRepeat(){ clearTimeout(repeatT); clearInterval(repeatI); repeatN=0; }
+kb.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const b=e.target.closest('button'); if(!b) return;
+  if(b._act){ b._act(); return; }
+  held=b; b.classList.add('down');
+  const k=b.dataset.k;
+  if(k==='c'){
+    const r=b.getBoundingClientRect(), kr=kb.getBoundingClientRect();
+    pop.textContent=b.dataset.c; pop.style.display='block';
+    pop.style.left=(r.left+r.width/2-kr.left)+'px'; pop.style.top=(r.top-kr.top-4)+'px';
+  }
+  press(k, b.dataset.c);
+  if(k==='back'){
+    repeatT=setTimeout(()=>{ repeatI=setInterval(()=>{ repeatN++; backspace(repeatN>14); suggest(); caretIntoView(); },repeatN>14?120:70); },420);
+  }
+});
+function release(){ if(held) held.classList.remove('down'); held=null; pop.style.display='none'; stopRepeat(); }
+addEventListener('pointerup',release); addEventListener('pointercancel',release);
+kb.addEventListener('contextmenu',e=>e.preventDefault());
+kb.addEventListener('mousedown',e=>e.preventDefault());
+kb.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+
+/* word suggestions drawn from your own journal */
+const COMMON = 'the and that have with this from they will would there their what about which when make like time just know take people into year your good some could them other than then look only come over think also back after work first well even want because these give most today really feeling felt grateful thankful happy tired family friends morning evening night tomorrow yesterday weekend wife kids home house dinner lunch breakfast coffee walk wonderful beautiful something nothing everything thinking remember hope love week maybe little great still though through always never again things thought going doing being trying another better pretty while before during every school important finally started different enough decided talked'.split(' ');
+let vocab = [];
+function buildVocab(){
+  const m = new Map();
+  COMMON.forEach((w,i)=>m.set(w, 2 - i/COMMON.length));
+  for(const e of entries) for(const w of (e.text.toLowerCase().match(/[\p{L}][\p{L}'\u2019-]*/gu)||[])) if(w.length>1) m.set(w,(m.get(w)||0)+3);
+  vocab = [...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  vocabStale = false;
+}
+function currentWord(){
+  const a=ta.selectionStart; if(a!==ta.selectionEnd) return '';
+  const m=ta.value.slice(0,a).match(/[\p{L}][\p{L}'\u2019-]*$/u);
+  return m ? m[0] : '';
+}
+function suggest(){
+  if(!kb.classList.contains('on')) return;
+  if(vocabStale) buildVocab();
+  const w=currentWord(), lw=w.toLowerCase();
+  let list=[];
+  if(lw){ for(const v of vocab){ if(v.startsWith(lw) && v!==lw){ list.push(v); if(list.length===3) break; } } }
+  const cap = s => w && w[0]!==w[0].toLowerCase() ? (w===w.toUpperCase() && w.length>1 ? s.toUpperCase() : s[0].toUpperCase()+s.slice(1)) : s;
+  sugEl.textContent='';
+  const slots = w ? [w, ...list.map(cap)] : [];
+  slots.slice(0,3).forEach((s,i)=>{
+    const b=document.createElement('button'); b.textContent = i===0 ? '\u201c'+s+'\u201d' : s;
+    if(i===1) b.className='hi';
+    b._act=()=>{ const a=ta.selectionStart; ta.setRangeText(s+' ', a-w.length, a, 'end'); ta.dispatchEvent(new Event('input',{bubbles:true})); feel('c'); autoShift(); suggest(); caretIntoView(); };
+    sugEl.appendChild(b);
+  });
+  if(!slots.length){ const sp=document.createElement('span'); sp.style.flex='1'; sugEl.appendChild(sp); }
+  const h=document.createElement('button'); h.className='hide'; h.setAttribute('aria-label','Hide keyboard'); h.innerHTML=ICON.hide;
+  h._act=()=>ta.blur();
+  sugEl.appendChild(h);
+}
+kbApply();
 
 /* ---------- start: a fresh dated page, ready to type ---------- */
 cur = freshDraft();
