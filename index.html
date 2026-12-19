@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Journal-it</title>
+<meta name="claude:search" content="A private personal journal that opens straight to a fresh, dated entry ready for writing. Page back and forward through past entries, browse them all in a list, and pick from elegant typefaces and color themes such as paper, midnight, forest and rose. A diary or notebook app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Spectral:ital,wght@0,400;0,600;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Special+Elite&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--paper:#fbf8f2;--ink:#2b2622;--muted:#8a7f72;--accent:#9c6b3c;--line:#e4dccf;--jf:'EB Garamond',Georgia,serif;--js:21px;--lh:1.7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;transition:background .4s,color .4s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;max-width:860px;width:100%;margin:0 auto}
+.brand{font:600 20px/1 var(--jf);letter-spacing:.01em;flex:1;color:var(--ink)}
+.brand i{color:var(--accent);font-style:italic}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:background .2s,color .2s}
+.ic:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;padding-right:4px;white-space:nowrap}
+.sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.6}
+.sync.ok::before{background:var(--accent);opacity:1}
+</style>
+<div id="app">
+<header>
+  <div class="brand">Journal<i>-it</i></div>
+  <span class="sync" id="sync">Opening…</span>
+  <button class="ic" id="listBtn" aria-label="All entries" title="All entries"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <button class="ic" id="styleBtn" aria-label="Fonts and colors" title="Fonts and colors"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
+</header>
+
+<style>
+main{overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet{max-width:760px;margin:6px auto 24px;padding:clamp(22px,5vw,56px) clamp(20px,6vw,72px);background:var(--paper);border-radius:6px;min-height:calc(100% - 30px);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent),0 18px 40px -24px color-mix(in srgb,var(--ink) 30%,transparent);display:flex;flex-direction:column;transition:background .4s}
+@media(max-width:600px){.sheet{margin:0;border-radius:0;box-shadow:none;min-height:100%}}
+.date{font:500 clamp(30px,6vw,46px)/1.05 var(--jf);margin:0;color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13px;margin:10px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.meta b{color:var(--accent);font-weight:500}
+textarea#text{flex:1;width:100%;min-height:50vh;border:0;resize:none;background:transparent;color:var(--ink);font-family:var(--jf);font-size:var(--js);line-height:var(--lh);padding:0;outline:none;caret-color:var(--accent)}
+textarea#text::placeholder{color:var(--muted);opacity:.7;font-style:italic}
+</style>
+<main id="main">
+  <article class="sheet">
+    <h1 class="date" id="date"></h1>
+    <div class="meta"><span id="time"></span><span id="pos"></span><span id="words"></span></div>
+    <textarea id="text" spellcheck="true" autocapitalize="sentences" placeholder="What's on your mind today?" aria-label="Journal entry"></textarea>
+  </article>
+</main>
+
+<style>
+nav.bar{display:flex;align-items:center;gap:8px;padding:8px 16px 12px;max-width:860px;width:100%;margin:0 auto}
+.nb{height:48px;padding:0 18px;border-radius:24px;display:flex;align-items:center;gap:8px;font-weight:500;border:1px solid var(--line);background:var(--paper);transition:opacity .2s,background .2s}
+.nb:disabled{opacity:.35;cursor:default}
+.nb:not(:disabled):hover{border-color:var(--accent)}
+.nb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mid{flex:1;display:flex;justify-content:center;gap:4px}
+.today{color:var(--accent);font-weight:600;font-size:14px;padding:0 14px;height:44px;border-radius:22px}
+.today:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+@media(max-width:420px){.nb span{display:none}.nb{padding:0 14px}}
+</style>
+<nav class="bar">
+  <button class="nb" id="prev" aria-label="Previous entry"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Older</span></button>
+  <div class="mid">
+    <button class="today" id="newBtn">New entry</button>
+    <button class="ic" id="delBtn" aria-label="Delete this entry" title="Delete this entry"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+  </div>
+  <button class="nb" id="next" aria-label="Next entry"><span>Newer</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;background:color-mix(in srgb,#000 35%,transparent);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--paper);color:var(--ink);z-index:11;transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-shadow:-20px 0 50px -20px rgba(0,0,0,.3)}
+.panel.on{transform:none}
+.ph{display:flex;align-items:center;padding:12px 12px 8px 22px}
+.ph h2{flex:1;margin:0;font:600 24px/1.1 var(--jf)}
+.pb{overflow:auto;padding:4px 22px 28px}
+.pb h3{font-size:13px;font-weight:600;color:var(--muted);margin:22px 0 10px}
+.fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fo{border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;min-height:64px;transition:border-color .2s}
+.fo .s{font-size:24px;line-height:1.1;display:block}
+.fo .n{font:12px Inter,sans-serif;color:var(--muted)}
+.fo[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.th{border-radius:12px;overflow:hidden;border:1px solid var(--line);text-align:left;padding:0}
+.th .sw{height:58px;display:flex;align-items:flex-end;padding:8px 10px;gap:6px}
+.th .sw i{display:block;width:16px;height:16px;border-radius:50%}
+.th .sw em{font-style:normal;font-size:20px;margin-left:auto;font-family:var(--jf)}
+.th .n{display:block;padding:7px 10px;font-size:13px}
+.th[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.row{display:flex;align-items:center;gap:12px}
+.row input[type=range]{flex:1;accent-color:var(--accent);height:44px}
+.row output{width:44px;text-align:right;color:var(--muted);font-size:13px}
+.note{font-size:12px;color:var(--muted);margin-top:26px;line-height:1.5}
+.search{width:100%;height:44px;border:1px solid var(--line);border-radius:22px;padding:0 16px;font-size:16px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+.el{list-style:none;margin:0;padding:0}
+.el button{width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line);display:block}
+.el button:hover .d{color:var(--accent)}
+.el .d{font:600 17px/1.2 var(--jf);display:block;transition:color .2s}
+.el .x{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.el .cur .d{color:var(--accent)}
+.empty{color:var(--muted);font-style:italic;padding:20px 0;font-family:var(--jf);font-size:18px}
+.dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:12;background:var(--paper);color:var(--ink);border-radius:14px;padding:22px;width:min(340px,calc(100% - 32px));box-shadow:0 30px 60px -20px rgba(0,0,0,.45);transition:opacity .2s,transform .2s}
+.dlg.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.dlg p{margin:0 0 18px;font:18px/1.4 var(--jf)}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px}
+.dlg button{height:44px;padding:0 18px;border-radius:22px;font-weight:500}
+.dlg .danger{background:#b3402e;color:#fff}
+</style>
+<div class="scrim" id="scrim"></div>
+
+<aside class="panel" id="stylePanel" aria-label="Fonts and colors">
+  <div class="ph"><h2>Make it yours</h2><button class="ic close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb">
+    <h3>Typeface</h3>
+    <div class="fonts" id="fonts"></div>
+    <h3>Color scheme</h3>
+    <div class="themes" id="themes"></div>
+    <h3>Text size</h3>
+    <div class="row"><input type="range" id="size" min="15" max="30" step="1" aria-label="Text size"><output id="sizeOut"></output></div>
+    <h3>Line spacing</h3>
+    <div class="row"><input type="range" id="lh" min="1.3" max="2.2" step="0.1" aria-label="Line spacing"><output id="lhOut"></output></div>
+    <p class="note" id="privacyNote"></p>
+  </div>
+</aside>
+
+<aside class="panel" id="listPanel" aria-label="All entries">
+  <div class="ph"><h2>All entries</h2><button class="ic close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb">
+    <input class="search" id="search" type="search" placeholder="Search your journal" aria-label="Search entries">
+    <ul class="el" id="list"></ul>
+  </div>
+</aside>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true">
+  <p>Delete this entry? This can't be undone.</p>
+  <div class="acts"><button id="dlgNo">Keep it</button><button class="danger" id="dlgYes">Delete</button></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- fonts & themes ---------- */
+const FONTS = [
+  ['EB Garamond', "'EB Garamond',Georgia,serif", 'Classic book'],
+  ['Cormorant', "'Cormorant Garamond',Georgia,serif", 'Elegant, airy'],
+  ['Lora', "'Lora',Georgia,serif", 'Warm, readable'],
+  ['Newsreader', "'Newsreader',Georgia,serif", 'Literary'],
+  ['Baskerville', "'Libre Baskerville',Georgia,serif", 'Stately'],
+  ['Playfair', "'Playfair Display',Georgia,serif", 'High contrast'],
+  ['Spectral', "'Spectral',Georgia,serif", 'Refined, modern'],
+  ['Crimson', "'Crimson Pro',Georgia,serif", 'Old-style'],
+  ['Caveat', "'Caveat',cursive", 'Handwritten'],
+  ['Kalam', "'Kalam',cursive", 'Notebook pen'],
+  ['Typewriter', "'Special Elite',monospace", 'Old typewriter'],
+  ['Plex Mono', "'IBM Plex Mono',monospace", 'Clean mono'],
+  ['Nunito', "'Nunito',sans-serif", 'Soft & round'],
+  ['Inter', "'Inter',system-ui,sans-serif", 'Crisp sans'],
+];
+const SIZE_BOOST = {Caveat:5, Kalam:1, Cormorant:2};
+// bg, paper, ink, muted, accent, line
+const THEMES = {
+  Linen:     ['#efe8dc','#fbf7f0','#2e2924','#8b8072','#a0683a','#e5dccd'],
+  Snow:      ['#eceef0','#ffffff','#1d1f22','#7d838a','#2f5fd0','#e6e8eb'],
+  Blush:     ['#f2e1df','#fdf5f3','#3d2630','#9a7a83','#b4466a','#ecd6d6'],
+  Sage:      ['#dfe6da','#f5f8f1','#25302a','#748272','#4f7a52','#d7e0d1'],
+  Lavender:  ['#e4e0ef','#f8f6fd','#2b2640','#7f7896','#6d55b8','#dcd6ea'],
+  Lagoon:    ['#d6e8e8','#f2fafa','#173338','#64878a','#0e8a8f','#cfe2e2'],
+  Midnight:  ['#0c1222','#141c31','#dfe4f0','#7c88a6','#e7b85c','#26304a'],
+  Forest:    ['#0f1c16','#16271f','#e3ecdf','#7f9a88','#c9a96a','#243a2e'],
+  Plum:      ['#1c1220','#271a2c','#efe2ee','#9c8aa0','#e58aa8','#3a2a40'],
+  Espresso:  ['#1b1512','#241c18','#eee3d6','#9a8a7a','#d98f4e','#382c25'],
+  Slate:     ['#1a1d21','#22262b','#e6e8ea','#8a9098','#7fb4e8','#33383f'],
+  Sepia:     ['#e7dac3','#f3e9d6','#3b2f22','#8d7a62','#7a4e2d','#dccbae'],
+};
+
+const DEF = {font:'EB Garamond', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'Midnight' : 'Linen', size:21, lh:1.7};
+let prefs = {...DEF};
+try { Object.assign(prefs, JSON.parse(localStorage.getItem('jit-prefs')||'{}')); } catch(e){}
+
+function applyPrefs(){
+  const f = FONTS.find(x=>x[0]===prefs.font) || FONTS[0];
+  const t = THEMES[prefs.theme] || THEMES.Linen;
+  const r = document.documentElement.style;
+  r.setProperty('--jf', f[1]);
+  r.setProperty('--js', (+prefs.size + (SIZE_BOOST[f[0]]||0)) + 'px');
+  r.setProperty('--lh', prefs.lh);
+  ['--bg','--paper','--ink','--muted','--accent','--line'].forEach((k,i)=>r.setProperty(k,t[i]));
+  const dark = parseInt(t[0].slice(1,3),16) < 100;
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  let m = document.querySelector('meta[name=theme-color]');
+  if(!m){ m=document.createElement('meta'); m.name='theme-color'; document.head.appendChild(m); }
+  m.content = t[0];
+  $('size').value = prefs.size; $('sizeOut').textContent = prefs.size+'px';
+  $('lh').value = prefs.lh; $('lhOut').textContent = (+prefs.lh).toFixed(1);
+  document.querySelectorAll('.fo').forEach(b=>b.setAttribute('aria-pressed', b.dataset.f===prefs.font));
+  document.querySelectorAll('.th').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===prefs.theme));
+}
+let prefTimer;
+function setPref(k,v){
+  prefs[k]=v; applyPrefs();
+  try{ localStorage.setItem('jit-prefs', JSON.stringify(prefs)); }catch(e){}
+  clearTimeout(prefTimer);
+  prefTimer = setTimeout(()=>{ if(store.prefDoc) store.prefDoc.set({...prefs, updated:Date.now()}).catch(()=>{}); }, 800);
+}
+
+$('fonts').innerHTML = FONTS.map(([n,css,d])=>
+  `<button class="fo" data-f="${n}" style="font-family:${css.replace(/"/g,'&quot;')}"><span class="s">Dear diary</span><span class="n">${n} · ${d}</span></button>`).join('');
+$('themes').innerHTML = Object.entries(THEMES).map(([n,c])=>
+  `<button class="th" data-t="${n}" style="background:${c[1]};color:${c[2]}"><span class="sw" style="background:${c[0]}"><i style="background:${c[4]}"></i><i style="background:${c[2]}"></i><em style="color:${c[2]}">Aa</em></span><span class="n">${n}</span></button>`).join('');
+$('fonts').addEventListener('click',e=>{const b=e.target.closest('.fo'); if(b) setPref('font',b.dataset.f);});
+$('themes').addEventListener('click',e=>{const b=e.target.closest('.th'); if(b) setPref('theme',b.dataset.t);});
+$('size').addEventListener('input',e=>setPref('size',+e.target.value));
+$('lh').addEventListener('input',e=>setPref('lh',+e.target.value));
+applyPrefs();
+
+/* ---------- entries ---------- */
+let entries = [];          // sorted oldest -> newest: {id, created, updated, text}
+let cur = null;            // current entry object (may be an unsaved draft)
+const isDraft = () => !entries.some(e=>e.id===cur.id);
+const newId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+function freshDraft(){ const now=Date.now(); return {id:newId(), created:now, updated:now, text:''}; }
+
+const fmtDate = t => new Date(t).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
+const fmtYear = t => new Date(t).getFullYear();
+const fmtTime = t => new Date(t).toLocaleTimeString(undefined,{hour:'numeric', minute:'2-digit'});
+const wc = s => (s.trim().match(/\S+/g)||[]).length;
+
+function render(keepText){
+  const d = new Date(cur.created), thisYear = new Date().getFullYear();
+  $('date').textContent = fmtDate(cur.created) + (d.getFullYear()!==thisYear ? ', '+d.getFullYear() : '');
+  const today = new Date().toDateString()===d.toDateString();
+  $('time').innerHTML = '';
+  if(today){ const b=document.createElement('b'); b.textContent='Today'; $('time').append(b,' · '); }
+  $('time').append(fmtTime(cur.created) + (d.getFullYear()===thisYear ? ', '+d.getFullYear() : ''));
+  const i = entries.findIndex(e=>e.id===cur.id);
+  $('pos').textContent = i<0 ? (entries.length ? `New · ${entries.length} saved` : 'Your first entry') : `Entry ${i+1} of ${entries.length}`;
+  if(!keepText) $('text').value = cur.text;
+  $('words').textContent = wc($('text').value) + ' words';
+  $('prev').disabled = i===0 || (i<0 && !entries.length);
+  $('next').disabled = i<0;
+  $('delBtn').style.visibility = i<0 ? 'hidden' : 'visible';
+}
+
+function go(entry, focus){
+  flush();
+  cur = entry;
+  render();
+  $('main').scrollTop = 0;
+  if(focus) { const t=$('text'); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length,t.value.length); }
+}
+function step(dir){
+  const i = entries.findIndex(e=>e.id===cur.id);
+  if(i<0){ if(dir<0 && entries.length) go(entries[entries.length-1]); return; }
+  const j=i+dir;
+  if(j<0) return;
+  if(j>=entries.length){ go(freshDraft(), true); return; }
+  go(entries[j]);
+}
+$('prev').onclick = ()=>step(-1);
+$('next').onclick = ()=>step(1);
+$('newBtn').onclick = ()=>{ if(isDraft() && !$('text').value.trim()){ $('text').focus(); return; } go(freshDraft(), true); };
+document.addEventListener('keydown',e=>{
+  if((e.altKey||e.metaKey) && e.key==='ArrowLeft'){ e.preventDefault(); step(-1); }
+  if((e.altKey||e.metaKey) && e.key==='ArrowRight'){ e.preventDefault(); step(1); }
+  if(e.key==='Escape') closeAll();
+});
+
+/* ---------- saving ---------- */
+let saveTimer, dirty=false;
+$('text').addEventListener('input',()=>{
+  cur.text = $('text').value; cur.updated = Date.now(); dirty = true;
+  $('words').textContent = wc(cur.text)+' words';
+  setSync('Saving…', false);
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700);
+});
+$('text').addEventListener('blur', flush);
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) flush(); });
+
+function flush(){
+  clearTimeout(saveTimer);
+  if(!dirty || !cur) return;
+  dirty = false;
+  const e = {id:cur.id, created:cur.created, updated:cur.updated, text:cur.text};
+  if(isDraft()){
+    if(!e.text.trim()) { setSync(store.label, true); return; }
+    entries.push(cur); entries.sort((a,b)=>a.created-b.created);
+    render(true);
+  }
+  store.save(e).then(()=>setSync(store.label==='Synced' ? 'Saved' : 'Saved on this device', true))
+               .catch(()=>{ setSync('Not saved — retrying', false); dirty=true; saveTimer=setTimeout(flush,3000); });
+}
+function setSync(t, ok){ $('sync').textContent=t; $('sync').classList.toggle('ok',ok); }
+
+/* ---------- storage: synced db, with local fallback ---------- */
+const store = {
+  label:'Opening…', prefDoc:null,
+  save: e => store.local.save(e),
+  remove: id => store.local.remove(id),
+  local: {
+    all(){ try{ return JSON.parse(localStorage.getItem('jit-entries')||'[]'); }catch(x){ return []; } },
+    put(list){ try{ localStorage.setItem('jit-entries', JSON.stringify(list)); }catch(x){} },
+    save(e){ const l=this.all().filter(x=>x.id!==e.id); l.push(e); this.put(l); return Promise.resolve(); },
+    remove(id){ this.put(this.all().filter(x=>x.id!==id)); return Promise.resolve(); },
+  }
+};
+
+function useLocal(why){
+  store.label = 'This device only';
+  entries = store.local.all().sort((a,b)=>a.created-b.created);
+  $('privacyNote').textContent = why;
+  setSync(store.label, false);
+  render(true);
+}
+
+function mergeRemote(list){
+  const curId = cur.id, wasDraft = isDraft();
+  entries = list.sort((a,b)=>a.created-b.created);
+  const remoteCur = entries.find(e=>e.id===curId);
+  if(remoteCur){
+    // keep what is being typed; only take another device's version when idle here
+    if(dirty || document.activeElement===$('text')) { Object.assign(remoteCur,{text:cur.text, updated:cur.updated}); cur = remoteCur; render(true); }
+    else { cur = remoteCur; render(); }
+  } else if(wasDraft){ render(true); }
+  else { cur = entries[entries.length-1] || freshDraft(); render(); }
+}
+
+async function connect(){
+  if(!window.claude?.use){ useLocal('Entries are kept in this browser only. Open Journal-it from your Claude artifact link to sync privately between your phone and laptop.'); return; }
+  const giveUp = setTimeout(()=>useLocal('Couldn\u2019t reach sync, so entries are being kept on this device for now. Reload to try again.'), 15000);
+  try{
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if(!db || !user){ clearTimeout(giveUp); useLocal('Sign in to Claude to sync. For now entries are kept on this device only.'); return; }
+    const uid = await user.id();
+    const base = 'data/users/'+uid;
+    store.prefDoc = db.doc(base+'/lists/prefs/settings');
+    store.save = e => db.doc(base+'/'+e.id).set(e);
+    store.remove = id => db.doc(base+'/'+id).delete();
+    $('privacyNote').textContent = 'Private: entries are stored in your own space that only you can read — not even the page\u2019s owner or editors. They sync between every device where you open this link while signed in to Claude.';
+    db.collection(base).onSnapshot(snap=>{
+      clearTimeout(giveUp);
+      if(store.label!=='Synced'){ store.label='Synced'; if(!dirty) setSync('Synced', true); }
+      const list = snap.docs.map(d=>{ const x=d.data(); return {id:d.id, created:+x.created||0, updated:+x.updated||0, text:String(x.text??'')}; });
+      if(!snap.metadata?.fromCache || list.length) mergeRemote(list);
+    }, err=>{ clearTimeout(giveUp); useLocal('Sync is unavailable right now, so entries are kept on this device. Reload to try again.'); });
+    store.prefDoc.get().then(s=>{
+      if(s.exists){ const p=s.data(); ['font','theme','size','lh'].forEach(k=>{ if(p[k]!=null) prefs[k]=p[k]; }); applyPrefs(); try{localStorage.setItem('jit-prefs',JSON.stringify(prefs));}catch(e){} }
+    }).catch(()=>{});
+  }catch(e){ clearTimeout(giveUp); useLocal('Sync is unavailable right now, so entries are kept on this device.'); }
+}
+
+/* ---------- panels ---------- */
+function open(p){ closeAll(); $(p).classList.add('on'); $('scrim').classList.add('on'); }
+function closeAll(){ document.querySelectorAll('.panel.on,.dlg.on').forEach(x=>x.classList.remove('on')); $('scrim').classList.remove('on'); }
+$('styleBtn').onclick = ()=>open('stylePanel');
+$('listBtn').onclick = ()=>{ flush(); drawList(); open('listPanel'); };
+$('scrim').onclick = closeAll;
+document.querySelectorAll('.close').forEach(b=>b.onclick=closeAll);
+
+function drawList(){
+  const q = $('search').value.trim().toLowerCase();
+  const ul = $('list'); ul.textContent='';
+  const items = entries.slice().reverse().filter(e=>!q || e.text.toLowerCase().includes(q));
+  if(!items.length){ const li=document.createElement('li'); li.className='empty'; li.textContent = q ? 'Nothing matches that search.' : 'No saved entries yet. Start writing — it saves itself.'; ul.append(li); return; }
+  for(const e of items){
+    const li=document.createElement('li'), b=document.createElement('button'), d=document.createElement('span'), x=document.createElement('span');
+    d.className='d'; x.className='x';
+    d.textContent = fmtDate(e.created)+', '+fmtYear(e.created)+' · '+fmtTime(e.created);
+    x.textContent = e.text.trim().slice(0,160) || '(empty)';
+    if(e.id===cur.id) b.className='cur';
+    b.append(d,x); b.onclick=()=>{ closeAll(); go(e); };
+    li.append(b); ul.append(li);
+  }
+}
+$('search').addEventListener('input', drawList);
+
+$('delBtn').onclick = ()=>{ $('dlg').classList.add('on'); $('scrim').classList.add('on'); $('dlgNo').focus(); };
+$('dlgNo').onclick = closeAll;
+$('dlgYes').onclick = ()=>{
+  const id=cur.id, i=entries.findIndex(e=>e.id===id);
+  closeAll(); dirty=false; clearTimeout(saveTimer);
+  entries = entries.filter(e=>e.id!==id);
+  store.remove(id).catch(()=>{});
+  go(entries[Math.min(i, entries.length-1)] || freshDraft(), !entries.length);
+};
+
+/* ---------- start: a fresh dated page, ready to type ---------- */
+cur = freshDraft();
+render();
+setTimeout(()=>$('text').focus({preventScroll:true}), 50);
+// keep "Today" label honest if the app stays open past midnight
+setInterval(()=>{ if(!document.hidden && isDraft() && !$('text').value.trim()) { cur.created = cur.updated = Date.now(); render(true); } }, 60000);
+connect();
+}
+</script>
+</body>
+</html>
