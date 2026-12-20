@@ -16,3 +16,6 @@ A private journal that opens straight to a fresh, dated entry — just start typ
 - **Standalone:** `index.html` also works on its own (opened locally or via GitHub Pages), but then entries stay in that one browser's local storage and do not sync.
 
 Everything is in a single file: `index.html`.
+
+## Write-it
+A sister app for working on separate files lives in [`write-it/`](write-it/).
