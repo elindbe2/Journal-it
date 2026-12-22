@@ -1,0 +1,15 @@
+# Render Blueprint: deploys Read-it as a free web service.
+services:
+  - type: web
+    name: read-it
+    runtime: node
+    plan: free
+    rootDir: read-it
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: READIT_KEY
+        sync: false

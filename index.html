@@ -125,8 +125,8 @@ nav.bar{display:flex;align-items:center;gap:8px;padding:8px 16px 12px;max-width:
 <style>
 .scrim{position:fixed;inset:0;background:color-mix(in srgb,#000 35%,transparent);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
 .scrim.on{opacity:1;pointer-events:auto}
-.panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--paper);color:var(--ink);z-index:11;transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-shadow:-20px 0 50px -20px rgba(0,0,0,.3)}
-.panel.on{transform:none}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--paper);color:var(--ink);z-index:11;transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transform:translateX(calc(100% + 60px))}
+.panel.on{transform:none;box-shadow:-20px 0 50px -20px rgba(0,0,0,.3)}
 .ph{display:flex;align-items:center;padding:12px 12px 8px 22px}
 .ph h2{flex:1;margin:0;font:600 24px/1.1 var(--jf)}
 .pb{overflow:auto;padding:4px 22px 28px}

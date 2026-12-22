@@ -19,3 +19,6 @@ Everything is in a single file: `index.html`.
 
 ## Write-it
 A sister app for working on separate files lives in [`write-it/`](write-it/).
+
+## Read-it
+A reading app that formats articles from a link lives in [`read-it/`](read-it/). See its README to put it online with Render.

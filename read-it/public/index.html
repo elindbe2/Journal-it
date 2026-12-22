@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Read-it</title>
+<meta name="description" content="Paste a link to an article and read it cleanly formatted, with its pictures, in beautiful fonts and colors.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Read-it">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Spectral:ital,wght@0,400;0,600;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Special+Elite&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe8dc;--paper:#fbf7f0;--ink:#2e2924;--muted:#8b8072;--accent:#a0683a;--line:#e5dccd;--jf:'EB Garamond',Georgia,serif;--js:20px;--lh:1.65}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;transition:background .4s,color .4s;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top)}
+.hin{display:flex;align-items:center;gap:6px;padding:8px 12px 8px 16px;max-width:860px;margin:0 auto}
+.brand{font:600 20px/1 var(--jf);flex:1;color:var(--ink);text-decoration:none}
+.brand i{color:var(--accent)}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted);text-decoration:none;transition:background .2s,color .2s}
+.ic:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ic[hidden]{display:none}
+#prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent);transition:width .1s}
+</style>
+<header>
+  <div class="hin">
+    <button class="ic" id="backBtn" aria-label="Read another article" title="Read another article" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <a class="brand" href="/" id="brand">Read<i>-it</i></a>
+    <a class="ic" id="origBtn" target="_blank" rel="noopener noreferrer" aria-label="Open the original page" title="Open the original page" hidden><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <button class="ic" id="styleBtn" aria-label="Fonts and colors" title="Fonts and colors"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
+  </div>
+  <div id="prog"></div>
+</header>
+
+<style>
+#home{min-height:calc(100dvh - 60px);display:flex;flex-direction:column;justify-content:center;max-width:720px;margin:0 auto;padding:24px 20px calc(80px + env(safe-area-inset-bottom))}
+#home h1{font:500 clamp(38px,9vw,58px)/1.05 var(--jf);margin:0 0 10px}
+#home h1 em{color:var(--accent)}
+#home p.lead{color:var(--muted);font:clamp(18px,4vw,21px)/1.5 var(--jf);margin:0 0 28px}
+form.go{display:flex;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:6px;box-shadow:0 18px 40px -26px color-mix(in srgb,var(--ink) 45%,transparent)}
+form.go:focus-within{border-color:var(--accent)}
+#url{flex:1;height:48px;border:0;background:transparent;color:var(--ink);font-size:17px;padding:0 4px 0 16px;outline:none}
+#url::placeholder{color:var(--muted)}
+.paste{height:48px;padding:0 14px;border-radius:24px;color:var(--muted);font-weight:500;font-size:14px}
+.paste:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.read{height:48px;padding:0 24px;border-radius:24px;background:var(--accent);color:var(--paper);font-weight:600;font-size:16px}
+.msg{margin:18px 4px 0;font:17px/1.45 var(--jf);color:var(--muted);min-height:1.5em}
+.msg.err{color:#b3402e}
+.msg[hidden]{display:none}
+.keyrow{display:flex;gap:8px;margin-top:12px}
+.keyrow input{flex:1;height:44px;border:1px solid var(--line);border-radius:22px;padding:0 16px;font-size:16px;background:var(--paper);color:var(--ink)}
+.keyrow[hidden]{display:none}
+.keyrow button{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--accent);color:var(--accent);font-weight:600}
+@media(max-width:480px){form.go{flex-wrap:wrap;border-radius:22px}#url{flex-basis:100%;padding-left:12px}.paste{flex:1}.read{flex:2}}
+</style>
+<main id="home">
+  <h1>Read it <em>beautifully.</em></h1>
+  <p class="lead">Paste a link to any article. Read-it clears away the ads and clutter, keeps the pictures, and sets it in your favorite type.</p>
+  <form class="go" id="goForm" autocomplete="off" novalidate>
+    <input id="url" type="text" inputmode="url" placeholder="https://…" aria-label="Article link" enterkeyhint="go" spellcheck="false" autocapitalize="off">
+    <button type="button" class="paste" id="pasteBtn">Paste</button>
+    <button type="submit" class="read">Read</button>
+  </form>
+  <div class="msg" id="msg" hidden></div>
+  <div class="keyrow" id="keyRow" hidden><input id="keyIn" type="password" placeholder="Access key" aria-label="Access key"><button type="button" id="keySave">Unlock</button></div>
+</main>
+
+<style>
+#reader{display:none;padding:0 0 calc(70px + env(safe-area-inset-bottom))}
+body.reading #reader{display:block}
+body.reading #home{display:none}
+.art{max-width:700px;margin:0 auto;padding:18px clamp(20px,5vw,40px) 0}
+.kick{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.kick b{color:var(--accent);font-weight:600}
+.art h1{font:600 clamp(32px,6.5vw,48px)/1.1 var(--jf);margin:12px 0 14px;letter-spacing:-.005em;overflow-wrap:break-word}
+.by{font-size:14px;color:var(--muted);padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.leadimg{margin:0 0 28px}
+.leadimg img{width:100%;border-radius:8px;display:block}
+#body{font-family:var(--jf);font-size:var(--js);line-height:var(--lh);overflow-wrap:break-word}
+#body p{margin:0 0 1.05em}
+#body h2,#body h3,#body h4{line-height:1.2;margin:1.6em 0 .55em;font-weight:600}
+#body h2{font-size:1.45em}#body h3{font-size:1.22em}#body h4{font-size:1.05em}
+#body a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+#body img{max-width:100%;height:auto;display:block;margin:1.3em auto;border-radius:6px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#body img.gone{display:none}
+#body figure{margin:1.6em 0}
+#body figure img{margin:0 auto .5em}
+#body figcaption,#body .caption{font:14px/1.45 Inter,sans-serif;color:var(--muted);text-align:center}
+#body blockquote{margin:1.4em 0;padding:.1em 0 .1em 1.1em;border-left:3px solid var(--accent);font-style:italic;color:color-mix(in srgb,var(--ink) 85%,var(--muted))}
+#body pre{overflow-x:auto;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:14px 16px;border-radius:8px;font:14px/1.5 'IBM Plex Mono',monospace}
+#body code{font-family:'IBM Plex Mono',monospace;font-size:.85em}
+#body table{display:block;overflow-x:auto;border-collapse:collapse;font:15px/1.4 Inter,sans-serif;margin:1.4em 0}
+#body td,#body th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+#body ul,#body ol{padding-left:1.3em;margin:0 0 1.05em}
+#body li{margin:.3em 0}
+#body hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.end{max-width:700px;margin:36px auto 0;padding:24px clamp(20px,5vw,40px) 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.end a,.end button{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:500;background:var(--paper)}
+.end button.next{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.skel{max-width:700px;margin:0 auto;padding:30px clamp(20px,5vw,40px)}
+.skel i{display:block;height:16px;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,transparent);margin:14px 0;animation:pulse 1.2s ease-in-out infinite}
+.skel i:first-child{height:38px;width:85%;margin-bottom:26px}
+@keyframes pulse{50%{opacity:.45}}
+</style>
+<section id="reader" aria-live="polite">
+  <div class="skel" id="skel" hidden><i></i><i></i><i style="width:92%"></i><i style="width:96%"></i><i style="width:70%"></i><i></i><i style="width:88%"></i></div>
+  <article class="art" id="art" hidden>
+    <div class="kick"><b id="site"></b><span id="mins"></span></div>
+    <h1 id="title"></h1>
+    <div class="by" id="by"></div>
+    <figure class="leadimg" id="lead" hidden><img alt=""></figure>
+    <div id="body"></div>
+  </article>
+  <div class="end" id="end" hidden><a id="origLink" target="_blank" rel="noopener noreferrer">Read on the original site</a><button class="next" id="nextBtn">Read another</button></div>
+</section>
+
+<style>
+.scrim{position:fixed;inset:0;background:color-mix(in srgb,#000 35%,transparent);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--paper);color:var(--ink);z-index:11;transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transform:translateX(calc(100% + 60px))}
+.panel.on{transform:none;box-shadow:-20px 0 50px -20px rgba(0,0,0,.3)}
+.ph{display:flex;align-items:center;padding:12px 12px 8px 22px}
+.ph h2{flex:1;margin:0;font:600 24px/1.1 var(--jf)}
+.pb{overflow:auto;padding:4px 22px 28px}
+.pb h3{font-size:13px;font-weight:600;color:var(--muted);margin:22px 0 10px}
+.fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fo{border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;min-height:64px;transition:border-color .2s}
+.fo .s{font-size:24px;line-height:1.1;display:block}
+.fo .n{font:12px Inter,sans-serif;color:var(--muted)}
+.fo[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.th{border-radius:12px;overflow:hidden;border:1px solid var(--line);text-align:left;padding:0}
+.th .sw{height:58px;display:flex;align-items:flex-end;padding:8px 10px;gap:6px}
+.th .sw i{display:block;width:16px;height:16px;border-radius:50%}
+.th .sw em{font-style:normal;font-size:20px;margin-left:auto;font-family:var(--jf)}
+.th .n{display:block;padding:7px 10px;font-size:13px}
+.th[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.row{display:flex;align-items:center;gap:12px}
+.row input[type=range]{flex:1;accent-color:var(--accent);height:44px}
+.row output{width:44px;text-align:right;color:var(--muted);font-size:13px}
+.note{font-size:12px;color:var(--muted);margin-top:26px;line-height:1.5}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:22px;font-size:14px}
+.seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.search{width:100%;height:44px;border:1px solid var(--line);border-radius:22px;padding:0 16px;font-size:16px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+.dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:12;background:var(--paper);color:var(--ink);border-radius:14px;padding:22px;width:min(340px,calc(100% - 32px));box-shadow:0 30px 60px -20px rgba(0,0,0,.45);transition:opacity .2s,transform .2s}
+.dlg.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.dlg p{margin:0 0 18px;font:18px/1.4 var(--jf)}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px}
+.dlg button{height:44px;padding:0 18px;border-radius:22px;font-weight:500}
+.dlg .danger{background:#b3402e;color:#fff}
+
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="stylePanel" aria-label="Fonts and colors">
+  <div class="ph"><h2>Make it yours</h2><button class="ic close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb">
+    <h3>Typeface</h3>
+    <div class="fonts" id="fonts"></div>
+    <h3>Color scheme</h3>
+    <div class="themes" id="themes"></div>
+    <h3>Text size</h3>
+    <div class="row"><input type="range" id="size" min="15" max="30" step="1" aria-label="Text size"><output id="sizeOut"></output></div>
+    <h3>Line spacing</h3>
+    <div class="row"><input type="range" id="lh" min="1.3" max="2.2" step="0.1" aria-label="Line spacing"><output id="lhOut"></output></div>
+    <h3>Page width</h3>
+    <div class="seg" id="widthSeg"></div>
+    <p class="note">Your settings are kept on this device. Read-it doesn't keep the articles you read.</p>
+  </div>
+</aside>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- fonts & themes (shared with Journal-it) ---------- */
+const FONTS = [
+  ['EB Garamond', "'EB Garamond',Georgia,serif", 'Classic book'],
+  ['Cormorant', "'Cormorant Garamond',Georgia,serif", 'Elegant, airy'],
+  ['Lora', "'Lora',Georgia,serif", 'Warm, readable'],
+  ['Newsreader', "'Newsreader',Georgia,serif", 'Literary'],
+  ['Baskerville', "'Libre Baskerville',Georgia,serif", 'Stately'],
+  ['Playfair', "'Playfair Display',Georgia,serif", 'High contrast'],
+  ['Spectral', "'Spectral',Georgia,serif", 'Refined, modern'],
+  ['Crimson', "'Crimson Pro',Georgia,serif", 'Old-style'],
+  ['Caveat', "'Caveat',cursive", 'Handwritten'],
+  ['Kalam', "'Kalam',cursive", 'Notebook pen'],
+  ['Typewriter', "'Special Elite',monospace", 'Old typewriter'],
+  ['Plex Mono', "'IBM Plex Mono',monospace", 'Clean mono'],
+  ['Nunito', "'Nunito',sans-serif", 'Soft & round'],
+  ['Inter', "'Inter',system-ui,sans-serif", 'Crisp sans'],
+];
+const SIZE_BOOST = {Caveat:5, Kalam:1, Cormorant:2};
+// bg, paper, ink, muted, accent, line
+const THEMES = {
+  Linen:     ['#efe8dc','#fbf7f0','#2e2924','#8b8072','#a0683a','#e5dccd'],
+  Snow:      ['#eceef0','#ffffff','#1d1f22','#7d838a','#2f5fd0','#e6e8eb'],
+  Blush:     ['#f2e1df','#fdf5f3','#3d2630','#9a7a83','#b4466a','#ecd6d6'],
+  Sage:      ['#dfe6da','#f5f8f1','#25302a','#748272','#4f7a52','#d7e0d1'],
+  Lavender:  ['#e4e0ef','#f8f6fd','#2b2640','#7f7896','#6d55b8','#dcd6ea'],
+  Lagoon:    ['#d6e8e8','#f2fafa','#173338','#64878a','#0e8a8f','#cfe2e2'],
+  Midnight:  ['#0c1222','#141c31','#dfe4f0','#7c88a6','#e7b85c','#26304a'],
+  Forest:    ['#0f1c16','#16271f','#e3ecdf','#7f9a88','#c9a96a','#243a2e'],
+  Plum:      ['#1c1220','#271a2c','#efe2ee','#9c8aa0','#e58aa8','#3a2a40'],
+  Espresso:  ['#1b1512','#241c18','#eee3d6','#9a8a7a','#d98f4e','#382c25'],
+  Slate:     ['#1a1d21','#22262b','#e6e8ea','#8a9098','#7fb4e8','#33383f'],
+  Sepia:     ['#e7dac3','#f3e9d6','#3b2f22','#8d7a62','#7a4e2d','#dccbae'],
+};
+
+
+const DEF = {font:'Newsreader', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'Midnight' : 'Linen', size:20, lh:1.65, width:'Comfortable'};
+const WIDTHS = {Narrow:'600px', Comfortable:'700px', Wide:'820px'};
+let prefs = {...DEF};
+try { Object.assign(prefs, JSON.parse(localStorage.getItem('rit-prefs')||'{}')); } catch(e){}
+
+function applyPrefs(){
+  const f = FONTS.find(x=>x[0]===prefs.font) || FONTS[0];
+  const t = THEMES[prefs.theme] || THEMES.Linen;
+  const r = document.documentElement.style;
+  r.setProperty('--jf', f[1]);
+  r.setProperty('--js', (+prefs.size + (SIZE_BOOST[f[0]]||0)) + 'px');
+  r.setProperty('--lh', prefs.lh);
+  ['--bg','--paper','--ink','--muted','--accent','--line'].forEach((k,i)=>r.setProperty(k,t[i]));
+  document.querySelectorAll('.art,.end').forEach(el=>el.style.maxWidth = WIDTHS[prefs.width]||WIDTHS.Comfortable);
+  document.documentElement.style.colorScheme = parseInt(t[0].slice(1,3),16) < 100 ? 'dark' : 'light';
+  let m = document.querySelector('meta[name=theme-color]');
+  if(!m){ m=document.createElement('meta'); m.name='theme-color'; document.head.appendChild(m); }
+  m.content = t[0];
+  $('size').value = prefs.size; $('sizeOut').textContent = prefs.size+'px';
+  $('lh').value = prefs.lh; $('lhOut').textContent = (+prefs.lh).toFixed(1);
+  document.querySelectorAll('.fo').forEach(b=>b.setAttribute('aria-pressed', b.dataset.f===prefs.font));
+  document.querySelectorAll('.th').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===prefs.theme));
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed', prefs[b.dataset.p]===b.dataset.v));
+}
+function setPref(k,v){ prefs[k]=v; applyPrefs(); try{ localStorage.setItem('rit-prefs', JSON.stringify(prefs)); }catch(e){} }
+$('fonts').innerHTML = FONTS.map(([n,css,d])=>
+  `<button class="fo" data-f="${n}" style="font-family:${css.replace(/"/g,'&quot;')}"><span class="s">Once upon</span><span class="n">${n} · ${d}</span></button>`).join('');
+$('themes').innerHTML = Object.entries(THEMES).map(([n,c])=>
+  `<button class="th" data-t="${n}" style="background:${c[1]};color:${c[2]}"><span class="sw" style="background:${c[0]}"><i style="background:${c[4]}"></i><i style="background:${c[2]}"></i><em style="color:${c[2]}">Aa</em></span><span class="n">${n}</span></button>`).join('');
+$('widthSeg').innerHTML = Object.keys(WIDTHS).map(v=>`<button data-p="width" data-v="${v}">${v}</button>`).join('');
+$('fonts').addEventListener('click',e=>{const b=e.target.closest('.fo'); if(b) setPref('font',b.dataset.f);});
+$('themes').addEventListener('click',e=>{const b=e.target.closest('.th'); if(b) setPref('theme',b.dataset.t);});
+$('widthSeg').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) setPref('width',b.dataset.v);});
+$('size').addEventListener('input',e=>setPref('size',+e.target.value));
+$('lh').addEventListener('input',e=>setPref('lh',+e.target.value));
+applyPrefs();
+
+/* ---------- panels ---------- */
+const open = p => { $(p).classList.add('on'); $('scrim').classList.add('on'); };
+const closeAll = () => { document.querySelectorAll('.panel.on').forEach(x=>x.classList.remove('on')); $('scrim').classList.remove('on'); };
+$('styleBtn').onclick = ()=>open('stylePanel');
+$('scrim').onclick = closeAll;
+document.querySelectorAll('.close').forEach(b=>b.onclick=closeAll);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeAll(); });
+
+/* ---------- reading ---------- */
+let key = ''; try{ key = localStorage.getItem('rit-key')||''; }catch(e){}
+const withKey = u => key ? u + (u.includes('?')?'&':'?') + 'k=' + encodeURIComponent(key) : u;
+function say(text, err){ const m=$('msg'); m.hidden=!text; m.textContent=text||''; m.classList.toggle('err',!!err); }
+
+function findLink(s){
+  s = (s||'').trim();
+  const m = s.match(/https?:\/\/[^\s<>"']+/i);
+  if(m) return m[0].replace(/[).,;!?]+$/,'');
+  if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s)) return 'https://'+s;
+  return '';
+}
+function showHome(push){
+  document.body.classList.remove('reading');
+  $('backBtn').hidden = true; $('origBtn').hidden = true; $('prog').style.width='0';
+  document.title = 'Read-it';
+  if(push) history.pushState({}, '', '/');
+  scrollTo(0,0);
+  setTimeout(()=>{ if(matchMedia('(pointer: fine)').matches) $('url').focus(); }, 50);
+}
+let loading = null;
+async function read(link, push){
+  const url = findLink(link);
+  if(!url){ showHome(false); say('Paste a link to an article, starting with https://', true); return; }
+  if(push) history.pushState({url}, '', '/?url=' + encodeURIComponent(url));
+  document.body.classList.add('reading');
+  $('backBtn').hidden = false; $('origBtn').hidden = false; $('origBtn').href = url;
+  $('art').hidden = true; $('end').hidden = true; $('skel').hidden = false;
+  scrollTo(0,0); say('');
+  loading?.abort(); const ctl = loading = new AbortController();
+  try{
+    const r = await fetch('/api/article?url=' + encodeURIComponent(url), {headers: key ? {'x-readit-key':key} : {}, signal: ctl.signal});
+    const d = await r.json().catch(()=>({message:'Read-it\u2019s server didn\u2019t answer properly.'}));
+    if(ctl !== loading) return;
+    if(r.status===401){ showHome(false); $('url').value = url; $('keyRow').hidden=false; say(d.message||'This Read-it needs its access key.', true); return; }
+    if(!r.ok) throw new Error(d.message || 'Couldn\u2019t read that page.');
+    render(d);
+  }catch(e){
+    if(e.name==='AbortError') return;
+    showHome(false); $('url').value = url;
+    say(e.message==='Failed to fetch' ? 'Couldn\u2019t reach Read-it\u2019s server. If it was asleep, try again in a few seconds.' : e.message, true);
+  }
+}
+function fmtDate(s){ const d=new Date(s); return isNaN(d) ? '' : d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}); }
+function render(d){
+  $('skel').hidden = true;
+  $('site').textContent = d.site || '';
+  $('mins').textContent = d.minutes + ' min read';
+  $('title').textContent = d.title;
+  document.title = d.title + ' · Read-it';
+  const by = [d.byline, fmtDate(d.published)].filter(Boolean);
+  $('by').textContent = by.join(' · ');
+  $('by').hidden = !by.length;
+  const lead = $('lead');
+  lead.hidden = !d.lead;
+  if(d.lead){ const im = lead.querySelector('img'); im.onerror = ()=>{ lead.hidden = true; }; im.src = withKey(d.lead); }
+  // the server has already cleaned this HTML; parse it inertly, then move it in
+  const doc = new DOMParser().parseFromString('<div>'+d.content+'</div>', 'text/html');
+  doc.querySelectorAll('script,style,iframe,object,embed,form,input,button,link,meta').forEach(n=>n.remove());
+  doc.querySelectorAll('*').forEach(n=>{ for(const a of [...n.attributes]) if(/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); });
+  doc.querySelectorAll('img').forEach(im=>{ const s=im.getAttribute('src')||''; if(s.startsWith('/img?')) im.setAttribute('src', withKey(s)); else im.remove(); });
+  const body = $('body'); body.textContent = '';
+  body.append(...doc.body.firstChild.childNodes);
+  body.querySelectorAll('img').forEach(im=>{ im.onerror = ()=>im.classList.add('gone'); });
+  if(d.lang) $('art').lang = d.lang;
+  $('art').dir = d.dir || 'auto';
+  $('origLink').href = d.url; $('origBtn').href = d.url;
+  $('art').hidden = false; $('end').hidden = false;
+  applyPrefs(); progress();
+}
+
+/* scroll progress */
+function progress(){
+  if(!document.body.classList.contains('reading')) return;
+  const h = document.documentElement.scrollHeight - innerHeight;
+  $('prog').style.width = (h>0 ? Math.min(100, scrollY/h*100) : 0) + '%';
+}
+addEventListener('scroll', progress, {passive:true});
+
+/* ---------- controls ---------- */
+$('goForm').addEventListener('submit', e=>{ e.preventDefault(); read($('url').value, true); });
+$('pasteBtn').onclick = async ()=>{
+  try{
+    const t = await navigator.clipboard.readText();
+    const link = findLink(t);
+    if(link){ $('url').value = link; read(link, true); }
+    else { $('url').value = t.trim(); say('That doesn\u2019t look like a link.', true); }
+  }catch(e){ $('url').focus(); say('Tap the box and choose Paste.', false); }
+};
+$('keySave').onclick = ()=>{ key = $('keyIn').value.trim(); try{ localStorage.setItem('rit-key', key); }catch(e){} $('keyRow').hidden = true; read($('url').value, false); };
+$('backBtn').onclick = ()=>showHome(true);
+$('nextBtn').onclick = ()=>{ $('url').value=''; showHome(true); };
+$('brand').onclick = e=>{ e.preventDefault(); $('url').value=''; showHome(true); };
+addEventListener('popstate', ()=>route());
+
+// a link can arrive as /?url=..., from a share menu (?text= or ?title=), or be pasted anywhere on the start page
+function route(){
+  const q = new URLSearchParams(location.search);
+  const link = findLink(q.get('url')||'') || findLink(q.get('text')||'') || findLink(q.get('title')||'');
+  if(link) read(link, false); else showHome(false);
+}
+document.addEventListener('paste', e=>{
+  if(document.body.classList.contains('reading') || document.activeElement===$('url')) return;
+  const link = findLink(e.clipboardData?.getData('text'));
+  if(link){ e.preventDefault(); $('url').value = link; read(link, true); }
+});
+route();
+}
+</script>
+</body>
+</html>
